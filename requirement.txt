@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+transformers
+torch
+scikit-learn
+spacy
+langdetect
+pydantic   # (FastAPI uses it for models)
+python-dotenv  # if you want to load env variables easily

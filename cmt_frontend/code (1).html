@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper CMT Suite - AI & Plagiarism Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <script></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .analysis-progress {
+            transition: width 2s ease-in-out;
+        }
+        
+        .detection-ring {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .result-badge {
+            transition: all 0.3s ease;
+        }
+        
+        .file-drop-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .file-drop-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .file-drop-area.error {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+        
+        .file-drop-area.success {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="flex items-center">
+                            <i class="fas fa-shield-alt text-primary text-2xl mr-2"></i>
+                            <span class="text-xl font-bold text-gray-800">Research CMT Suite</span>
+                        </div>
+                    </div>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#" class="border-primary text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            Dashboard
+                        </a>
+                        <a href="#" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            Submissions
+                        </a>
+                        <a href="#" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            Analytics
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-plus mr-2"></i>New Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="gradient-bg text-white">
+        <div class="max-w-7xl mx-auto py-16 px-4 sm:py-24 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                    Advanced Research Paper Analysis
+                </h1>
+                <p class="mt-6 text-xl max-w-3xl mx-auto">
+                    Detect AI-generated content, plagiarism, and stylistic inconsistencies with our state-of-the-art CMT Suite
+                </p>
+                <div class="mt-10 flex justify-center space-x-4">
+                    <button class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-upload mr-2"></i>Upload Paper
+                    </button>
+                    <button class="bg-transparent border border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary" onclick="runDemoAnalysis()">
+                        <i class="fas fa-play-circle mr-2"></i>Live Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900">Advanced Detection Modules</h2>
+                <p class="mt-4 text-lg text-gray-600">Our suite employs cutting-edge techniques to ensure academic integrity</p>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+                <!-- Stylometric Fingerprinting -->
+                <div class="bg-gray-50 rounded-xl p-6 card-hover">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-fingerprint text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Stylometric Fingerprinting</h3>
+                    <p class="text-gray-600 mb-4">
+                        Creates unique writing profiles for each student based on their individual writing style patterns.
+                    </p>
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Accuracy</span>
+                            <span class="text-sm font-semibold text-primary">94%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-primary h-2 rounded-full" style="width: 94%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI-Watermark Detection -->
+                <div class="bg-gray-50 rounded-xl p-6 card-hover">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-water text-accent text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">AI-Watermark Detection</h3>
+                    <p class="text-gray-600 mb-4">
+                        Identifies AI-generated content using entropy analysis and perplexity scoring.
+                    </p>
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Detection Rate</span>
+                            <span class="text-sm font-semibold text-accent">89%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-accent h-2 rounded-full" style="width: 89%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plagiarism Detection -->
+                <div class="bg-gray-50 rounded-xl p-6 card-hover">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-copy text-danger text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Multi-Language Plagiarism</h3>
+                    <p class="text-gray-600 mb-4">
+                        Detects plagiarism across multiple languages and identifies rephrased content.
+                    </p>
+                    <div class="bg-white rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-600">Coverage</span>
+                            <span class="text-sm font-semibold text-danger">97%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-danger h-2 rounded-full" style="width: 97%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Demo Section -->
+    <div class="py-16 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900">Real-time Analysis Demo</h2>
+                <p class="mt-4 text-lg text-gray-600">See our system in action with a sample analysis</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Input Section -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Submit Paper for Analysis</h3>
+                        
+                        <!-- Hidden file input -->
+                        <input type="file" id="fileInput" accept=".txt,.pdf,.doc,.docx,.rtf" class="hidden" onchange="handleFileSelect(this.files)">
+                        
+                        <div id="fileDropArea" class="file-drop-area p-8 text-center mb-6 cursor-pointer">
+                            <i class="fas fa-cloud-upload-alt text-gray-400 text-4xl mb-4"></i>
+                            <p class="text-gray-600 mb-4">Drag & drop your research paper or click to browse</p>
+                            <p class="text-sm text-gray-500 mb-2">Supported formats: TXT, PDF, DOC, DOCX, RTF</p>
+                            <button class="bg-primary text-white px-6 py-2 rounded-lg text-sm font-semibold">
+                                Select File
+                            </button>
+                        </div>
+                        
+                        <div id="fileInfo" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-file text-primary mr-3"></i>
+                                    <div>
+                                        <p class="font-medium" id="fileName">document.pdf</p>
+                                        <p class="text-sm text-gray-600" id="fileSize">2.4 MB</p>
+                                    </div>
+                                </div>
+                                <button onclick="removeFile()" class="text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h4 class="font-semibold mb-3">Or paste text directly</h4>
+                            <textarea id="textInput" class="w-full h-40 p-3 border border-gray-300 rounded-lg resize-none" placeholder="Paste text here for quick analysis...">
+The rapid advancement of artificial intelligence has revolutionized various fields, including academic writing. However, this progress has also introduced challenges in maintaining academic integrity. Traditional plagiarism detection systems struggle to identify AI-generated content that appears original but lacks genuine human authorship.
+                            </textarea>
+                            <button onclick="analyzeText()" class="w-full bg-primary text-white py-3 rounded-lg font-semibold mt-4 hover:bg-blue-700">
+                                <i class="fas fa-search mr-2"></i>Analyze Text
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4">Analysis Results</h3>
+                        <div id="results-container" class="space-y-6">
+                            <div class="text-center py-12 text-gray-500">
+                                <i class="fas fa-chart-line text-4xl mb-4"></i>
+                                <p>Submit a paper to see detailed analysis results</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900">How Our Detection System Works</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-primary">1</span>
+                    </div>
+                    <h3 class="font-semibold mb-2">Text Processing</h3>
+                    <p class="text-gray-600 text-sm">Extract features and prepare text for analysis</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-accent">2</span>
+                    </div>
+                    <h3 class="font-semibold mb-2">Pattern Analysis</h3>
+                    <p class="text-gray-600 text-sm">Identify stylistic patterns and anomalies</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-danger">3</span>
+                    </div>
+                    <h3 class="font-semibold mb-2">AI Detection</h3>
+                    <p class="text-gray-600 text-sm">Analyze entropy and perplexity for AI markers</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-warning">4</span>
+                    </div>
+                    <h3 class="font-semibold mb-2">Result Generation</h3>
+                    <p class="text-gray-600 text-sm">Generate comprehensive reports with confidence scores</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Research CMT Suite</h3>
+                    <p class="text-gray-400">Advanced tools for maintaining academic integrity in the age of AI.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Modules</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Stylometric Analysis</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">AI Detection</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Plagiarism Check</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Documentation</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">API</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Case Studies</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
+                    <p class="text-gray-400">support@researchcmt.com</p>
+                    <p class="text-gray-400">+1 (555) 123-4567</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Research CMT Suite. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // File handling variables
+        let currentFile = null;
+        let currentFileContent = '';
+
+        // Initialize drag and drop functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropArea = document.getElementById('fileDropArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            // Click to select file
+            dropArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('dragover');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('dragover');
+            }
+            
+            // Handle file drop
+            dropArea.addEventListener('drop', function(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFileSelect(files);
+            });
+        });
+
+        // Handle file selection
+        function handleFileSelect(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            const validTypes = ['text/plain', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/rtf'];
+            
+            if (!validTypes.includes(file.type) && !file.name.match(/\.(txt|pdf|doc|docx|rtf)$/i)) {
+                showError('Please select a valid text file (TXT, PDF, DOC, DOCX, RTF)');
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                showError('File size must be less than 10MB');
+                return;
+            }
+            
+            currentFile = file;
+            updateFileInfo(file);
+            
+            // Read file content
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentFileContent = e.target.result;
+                // For demonstration, we'll just use the content for analysis
+                document.getElementById('textInput').value = currentFileContent.substring(0, 500) + '...';
+            };
+            reader.onerror = function() {
+                showError('Error reading file');
+            };
+            
+            if (file.type === 'text/plain') {
+                reader.readAsText(file);
+            } else {
+                // For binary files, we'll just show the file info
+                currentFileContent = 'Binary file content would be processed here...';
+            }
+        }
+
+        // Update file information display
+        function updateFileInfo(file) {
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('hidden');
+            
+            document.getElementById('fileDropArea').classList.add('success');
+        }
+
+        // Remove selected file
+        function removeFile() {
+            currentFile = null;
+            currentFileContent = '';
+            document.getElementById('fileInfo').classList.add('hidden');
+            document.getElementById('fileDropArea').classList.remove('success', 'error');
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Show error message
+        function showError(message) {
+            const dropArea = document.getElementById('fileDropArea');
+            dropArea.classList.add('error');
+            
+            // Show temporary error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-danger text-sm mt-2';
+            errorDiv.textContent = message;
+            dropArea.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                dropArea.classList.remove('error');
+                if (dropArea.contains(errorDiv)) {
+                    dropArea.removeChild(errorDiv);
+                }
+            }, 3000);
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Analyze text from textarea
+        function analyzeText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+            runAnalysis(text);
+        }
+
+        // Run analysis with file content
+        function runAnalysis(content = '') {
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="detection-ring w-16 h-16 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+                    <p class="text-gray-600">Analyzing text patterns...</p>
+                    ${currentFile ? `<p class="text-sm text-gray-500">Processing: ${currentFile.name}</p>` : ''}
+                </div>
+            `;
+
+            showAnalysisResultsBackend(content, data);
+
+        }
+
+        // Show analysis results
+        function showAnalysisResults(content) {
+            const resultsContainer = document.getElementById('results-container');
+            
+            // Simple analysis based on content length and keywords
+            const contentLength = content.length;
+            const aiKeywords = ['artificial intelligence', 'machine learning', 'neural network', 'algorithm', 'data processing'];
+            const hasAIKeywords = aiKeywords.some(keyword => content.toLowerCase().includes(keyword));
+            
+            const originalityScore = Math.min(95, 100 - Math.floor(contentLength / 1000));
+            const aiProbability = hasAIKeywords ? 35 + Math.floor(Math.random() * 40) : 10 + Math.floor(Math.random() * 20);
+            const plagiarismRisk = 5 + Math.floor(Math.random() * 15);
+            
+            resultsContainer.innerHTML = `
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h4 class="font-semibold text-lg mb-4">Analysis Complete</h4>
+                    ${currentFile ? `<p class="text-sm text-gray-600 mb-4">File: ${currentFile.name}</p>` : ''}
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-4 bg-blue-50 rounded-lg">
+                            <div class="text-2xl font-bold text-primary">${originalityScore}%</div>
+                            <div class="text-sm text-gray-600">Originality Score</div>
+                        </div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <div class="text-2xl font-bold text-accent">${aiProbability}%</div>
+                            <div class="text-sm text-gray-600">AI Probability</div>
+                        </div>
+                        <div class="text-center p-4 bg-red-50 rounded-lg">
+                            <div class="text-2xl font-bold text-danger">${plagiarismRisk}%</div>
+                            <div class="text-sm text-gray-600">Plagiarism Risk</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium">Stylometric Consistency</span>
+                                <span class="result-badge bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">High</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: ${85 + Math.floor(Math.random() * 10)}%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium">AI Content Detection</span>
+                                <span class="result-badge bg-${aiProbability > 50 ? 'yellow' : 'green'}-100 text-${aiProbability > 50 ? 'yellow' : 'green'}-800 text-xs px-2 py-1 rounded-full">
+                                    ${aiProbability > 50 ? 'Medium' : 'Low'}
+                                </span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-${aiProbability > 50 ? 'yellow' : 'green'}-500 h-2 rounded-full" style="width: ${aiProbability}%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium">Plagiarism Match</span>
+                                <span class="result-badge bg-${plagiarismRisk > 20 ? 'yellow' : 'green'}-100 text-${plagiarismRisk > 20 ? 'yellow' : 'green'}-800 text-xs px-2 py-1 rounded-full">
+                                    ${plagiarismRisk > 20 ? 'Medium' : 'Low'}
+                                </span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-${plagiarismRisk > 20 ? 'yellow' : 'green'}-500 h-2 rounded-full" style="width: ${plagiarismRisk}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-semibold mb-2">Recommendation</h5>
+                        <p class="text-sm text-gray-600">
+                            ${aiProbability > 50 ? 
+                                'This text shows potential AI-generated patterns. Consider reviewing for authenticity.' : 
+                                'This text shows strong stylistic consistency with low AI detection probability.'}
+                            ${plagiarismRisk > 20 ? 'Some content matches known sources - review for proper citation.' : 'Plagiarism risk appears low.'}
+                        </p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+                            <i class="fas fa-download mr-2"></i>Download Full Report
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Demo analysis with sample content
+        function runDemoAnalysis() {
+            const demoContent = `Artificial intelligence has transformed academic writing through advanced language models like GPT-4. These systems can generate coherent, contextually appropriate text that mimics human writing styles. However, this capability poses significant challenges for academic integrity, as AI-generated content often bypasses traditional plagiarism detection methods that rely on text matching rather than stylistic analysis.
+
+Researchers have developed various techniques to identify AI-generated text, including stylometric analysis, entropy measurement, and perplexity scoring. These methods examine writing patterns at multiple linguistic levels to distinguish between human and machine-generated content. Despite these advances, the rapid evolution of AI writing tools continues to challenge detection systems.`;
+            
+            document.getElementById('textInput').value = demoContent;
+            runAnalysis(demoContent);
+        }
+    </script>
+    <script>
+        // Run analysis with file content
+function runAnalysis(content = '') {
+    const resultsContainer = document.getElementById('results-container');
+
+    // Show spinner first
+    resultsContainer.innerHTML = `
+        <div class="text-center py-4">
+            <div class="detection-ring w-16 h-16 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p class="text-gray-600">Analyzing text patterns...</p>
+            ${currentFile ? `<p class="text-sm text-gray-500">Processing: ${currentFile.name}</p>` : ''}
+        </div>
+    `;
+
+    // ✅ Send text to backend Flask API
+    fetch("http://localhost:8000/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            paper_title: currentFile ? currentFile.name : "Pasted Text",
+            content: content
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Only show results once backend responds
+        showAnalysisResultsBackend(content, data);
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Backend not running! Please start Flask server.");
+    });
+}
+
+
+    </script>
+    <script>
+       function showAnalysisResultsBackend(content, data) {
+    const resultsContainer = document.getElementById('results-container');
+
+    const originalityScore = data.originality_score;
+    const aiProbability = data.ai_probability;
+    const plagiarismRisk = data.plagiarism_risk;
+    const fullModel = data.full_model_probs; // detailed ML probabilities
+
+    // Main results card
+    let html = `
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+            <h4 class="font-semibold text-lg mb-4">Analysis Complete (from Backend)</h4>
+            ${currentFile ? `<p class="text-sm text-gray-600 mb-4">File: ${currentFile.name}</p>` : ''}
+
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="text-2xl font-bold text-primary">${originalityScore}%</div>
+                    <div class="text-sm text-gray-600">Originality Score</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded-lg">
+                    <div class="text-2xl font-bold text-accent">${aiProbability}%</div>
+                    <div class="text-sm text-gray-600">AI Probability</div>
+                </div>
+                <div class="text-center p-4 bg-red-50 rounded-lg">
+                    <div class="text-2xl font-bold text-danger">${plagiarismRisk}%</div>
+                    <div class="text-sm text-gray-600">Plagiarism Risk</div>
+                </div>
+            </div>
+    `;
+
+    // Add detailed ML probabilities
+    if (fullModel) {
+        html += `
+            <div class="mt-6">
+                <h5 class="font-semibold mb-2">Detailed Model Probabilities</h5>
+                <ul class="list-disc list-inside text-gray-700">
+        `;
+        for (const [label, prob] of Object.entries(fullModel)) {
+            html += `<li><strong>${label}:</strong> ${prob.toFixed(2)}%</li>`;
+        }
+        html += `</ul></div>`;
+    }
+
+    html += `</div>`; // close main card
+    resultsContainer.innerHTML = html;
+}
+
+
+
+    </script>
+</body>
+</html>
